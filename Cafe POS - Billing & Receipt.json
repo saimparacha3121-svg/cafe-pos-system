@@ -1,0 +1,472 @@
+{
+  "name": "Cafe POS - Billing & Receipt",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cafe POS - Customer Details",
+        "formDescription": "Enter customer name and contact number to start the bill.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "placeholder": "e.g. Ali Khan",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "placeholder": "e.g. 03001234567",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6f37441-10f1-4b9c-b573-5b12e22b2502",
+      "name": "Billing Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        608
+      ],
+      "webhookId": "b1cb3d4b-b3d2-449d-8a07-cb80aca1ade4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "phone-check-1",
+              "leftValue": "={{ $json['Phone Number'] }}",
+              "rightValue": "^[0-9]{10,15}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "10bfcba4-bff0-4622-84ef-c0a3769ffcf7",
+      "name": "Valid Phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        400,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Wrong Phone Number",
+        "completionMessage": "Wrong phone number! Please go back and enter digits only (e.g. 03001234567).",
+        "options": {}
+      },
+      "id": "976f46eb-d989-4b84-b403-b4846478d5a5",
+      "name": "Invalid Phone",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        624,
+        784
+      ],
+      "webhookId": "b778d0b0-eb3e-43f5-8390-136892f49856"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# get items that are currently available in stock\nSELECT name\nFROM menu_items\nWHERE stock_quantity > 0;",
+        "options": {}
+      },
+      "id": "d3cd6e2d-2075-47ad-aa63-2ac1994d69d9",
+      "name": "Load Live Menu",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        592
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Select Item",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Spanish Latte"
+                  },
+                  {
+                    "option": "Iced Americano"
+                  },
+                  {
+                    "option": "Flat White"
+                  },
+                  {
+                    "option": "Classic Butter Croissant"
+                  },
+                  {
+                    "option": "Almond Croissant"
+                  },
+                  {
+                    "option": "Chocolate Croissant"
+                  },
+                  {
+                    "option": "San Sebastian Cheesecake"
+                  },
+                  {
+                    "option": "Lotus Biscoff Cheesecake"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quantity",
+              "fieldType": "number",
+              "placeholder": "e.g. 2",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Payment Method",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Cash"
+                  },
+                  {
+                    "option": "Card"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Cafe POS - Order & Quantity",
+          "formDescription": "Pick an item from the menu, enter quantity, and choose payment method."
+        }
+      },
+      "id": "bb597388-e347-48f6-8eab-5485f0b3287b",
+      "name": "Select Order",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        848,
+        592
+      ],
+      "webhookId": "5793c944-dcfb-4622-be54-db126969f321"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# check the price and available stock for the chosen item\nSELECT item_id, name, price, stock_quantity\nFROM menu_items\nWHERE name = '{{ $json['Select Item'] }}'\nLIMIT 1;",
+        "options": {}
+      },
+      "id": "65a582c7-6d9d-458f-b391-5fe7974c10f7",
+      "name": "Get Item & Calculate Bill",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1056,
+        592
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "stock-check-1",
+              "leftValue": "={{ Number($json.stock_quantity || 0) }}",
+              "rightValue": "={{ Number($('Select Order').first().json['Quantity']) }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "qty-check-2",
+              "leftValue": "={{ Number($('Select Order').first().json['Quantity']) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9665ee50-3dab-4199-8e5e-419cc195a730",
+      "name": "Check Stock",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# add the customer to the customers table\nINSERT INTO customers (name, phone)\nVALUES (\n  '{{ $('Billing Form').first().json['Customer Name'] }}',\n  '{{ $('Billing Form').first().json['Phone Number'] }}'\n);",
+        "options": {}
+      },
+      "id": "28500e69-44c0-4820-8e0e-a8a8ee733422",
+      "name": "Save Customer",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1504,
+        512
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# save the order and calculate total bill (price * quantity)\nINSERT INTO order_summary\n(customer_name, phone_number, item_ordered, item_price, quantity, payment_method, total_amount)\nVALUES (\n  '{{ $('Billing Form').first().json['Customer Name'] }}',\n  '{{ $('Billing Form').first().json['Phone Number'] }}',\n  '{{ $('Get Item & Calculate Bill').first().json.name }}',\n  {{ $('Get Item & Calculate Bill').first().json.price }},\n  {{ Number($('Select Order').first().json['Quantity']) }},\n  '{{ $('Select Order').first().json['Payment Method'] }}',\n  {{ Number($('Get Item & Calculate Bill').first().json.price) * Number($('Select Order').first().json['Quantity']) }}\n);",
+        "options": {}
+      },
+      "id": "bd44a93f-13b6-45c9-9384-aa1639793962",
+      "name": "Save Order",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1728,
+        512
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# subtract the ordered quantity from stock\nUPDATE menu_items\nSET stock_quantity = stock_quantity - {{ Number($('Select Order').first().json['Quantity']) }}\nWHERE name = '{{ $('Get Item & Calculate Bill').first().json.name }}';",
+        "options": {}
+      },
+      "id": "321b0fa7-1b2d-4d95-a469-419d0123b0c6",
+      "name": "Update Stock",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1936,
+        512
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Cafe Receipt",
+        "completionMessage": "=Customer: {{ $('Billing Form').first().json['Customer Name'] }}\nPhone: {{ $('Billing Form').first().json['Phone Number'] }}\nItem: {{ $('Get Item & Calculate Bill').first().json.name }}\nPrice: Rs. {{ $('Get Item & Calculate Bill').first().json.price }}\nQuantity: {{ $('Select Order').first().json['Quantity'] }}\nPayment: {{ $('Select Order').first().json['Payment Method'] }}\nTotal Bill: Rs. {{ Number($('Get Item & Calculate Bill').first().json.price) * Number($('Select Order').first().json['Quantity']) }}\nRemaining Stock: {{ Number($('Get Item & Calculate Bill').first().json.stock_quantity) - Number($('Select Order').first().json['Quantity']) }}",
+        "options": {}
+      },
+      "id": "5d97de58-fd96-4222-bce0-75959d9606b0",
+      "name": "Show Receipt",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        512
+      ],
+      "webhookId": "39888b70-2b43-4119-875f-32cd4c969068"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Out of Stock",
+        "completionMessage": "=Not enough stock for {{ $('Select Order').first().json['Select Item'] }}.\nRequested: {{ $('Select Order').first().json['Quantity'] }}\nAvailable: {{ $json.stock_quantity || 0 }}",
+        "options": {}
+      },
+      "id": "74d9b3ee-3b50-4e62-b7e5-c5a3f1944a6b",
+      "name": "Out of Stock",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        736
+      ],
+      "webhookId": "40b808b9-7488-49af-b72f-9d14d7cf65fe"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Billing Form": {
+      "main": [
+        [
+          {
+            "node": "Valid Phone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Phone?": {
+      "main": [
+        [
+          {
+            "node": "Load Live Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Live Menu": {
+      "main": [
+        [
+          {
+            "node": "Select Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Order": {
+      "main": [
+        [
+          {
+            "node": "Get Item & Calculate Bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Item & Calculate Bill": {
+      "main": [
+        [
+          {
+            "node": "Check Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Stock": {
+      "main": [
+        [
+          {
+            "node": "Save Customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Out of Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Customer": {
+      "main": [
+        [
+          {
+            "node": "Save Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Order": {
+      "main": [
+        [
+          {
+            "node": "Update Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Stock": {
+      "main": [
+        [
+          {
+            "node": "Show Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "488c7f59-a929-4c33-a8f6-3d3a7533cc40",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7d14671dad703f1a5ebc9736b17467b65337b7d8db6686facf15d98a0a388d32"
+  },
+  "nodeGroups": [],
+  "id": "CdcOdcRBRKIQtTjI",
+  "tags": []
+}

@@ -1,0 +1,576 @@
+{
+  "name": "Cafe POS - Admin Panel",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Admin Sign In",
+        "formDescription": "Welcome! Please enter your admin username and password.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Username",
+              "placeholder": "Enter username",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Password",
+              "fieldType": "password",
+              "placeholder": "Enter password",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7ee24823-dc49-4bf9-9dbc-5ce79e4a06dd",
+      "name": "Admin Login",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        800
+      ],
+      "webhookId": "f575cf3d-3a79-446e-960c-9995b1ca83dc"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# check if the admin username and password match\nSELECT admin_id, username\nFROM admins\nWHERE username = '{{ $json['Username'] }}'\n  AND password = '{{ $json['Password'] }}'\nLIMIT 1;",
+        "options": {}
+      },
+      "id": "3b92415a-5c55-4f82-9f4d-6ea6bb544e26",
+      "name": "Verify Admin",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        1872,
+        800
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "login-check-1",
+              "leftValue": "={{ $json.admin_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2207ae4a-8a4f-4aa4-bd08-2d9d5c87d3b0",
+      "name": "Login Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2096,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Login Failed",
+        "completionMessage": "Invalid username or password. Please go back and try again.",
+        "options": {}
+      },
+      "id": "d301458a-83ae-4164-afe9-1844d66c5c9e",
+      "name": "Login Failed",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2304,
+        992
+      ],
+      "webhookId": "78ffe509-189f-44fd-98f8-c347b6f9079a"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# get all menu item names for the dropdown\nSELECT name\nFROM menu_items;",
+        "options": {}
+      },
+      "id": "b0867f33-ce88-4ab4-ac4c-c6e189d577af",
+      "name": "Load Live Menu",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        2304,
+        736
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Choose Action",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "View Menu & Stock"
+                  },
+                  {
+                    "option": "View All Orders"
+                  },
+                  {
+                    "option": "View Customers"
+                  },
+                  {
+                    "option": "Update Item Stock"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Select Existing Item",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Spanish Latte"
+                  },
+                  {
+                    "option": "Iced Americano"
+                  },
+                  {
+                    "option": "Flat White"
+                  },
+                  {
+                    "option": "Classic Butter Croissant"
+                  },
+                  {
+                    "option": "Almond Croissant"
+                  },
+                  {
+                    "option": "Chocolate Croissant"
+                  },
+                  {
+                    "option": "San Sebastian Cheesecake"
+                  },
+                  {
+                    "option": "Lotus Biscoff Cheesecake"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Stock Quantity",
+              "fieldType": "number",
+              "placeholder": "Only when updating stock"
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "Cafe Admin Dashboard",
+          "formDescription": "Select an action below."
+        }
+      },
+      "id": "a2084a6c-94c6-421a-ba65-44c8aaff2c9c",
+      "name": "Admin Options",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2528,
+        736
+      ],
+      "webhookId": "f3f50774-b1e0-4cdf-a556-bb888eaf912c"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Choose Action'] }}",
+                    "rightValue": "View Menu & Stock",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "View Menu"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Choose Action'] }}",
+                    "rightValue": "View All Orders",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "View Orders"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Choose Action'] }}",
+                    "rightValue": "View Customers",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "View Customers"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Choose Action'] }}",
+                    "rightValue": "Update Item Stock",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Update Stock"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f309d3dd-50dc-453d-82b8-79b2d3924c05",
+      "name": "Route Action",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        2752,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# show all menu items with price and stock\nSELECT CONCAT(item_id, '. ', name, ' (', category, ') - Rs. ', price, ' | Stock: ', stock_quantity) AS line\nFROM menu_items;",
+        "options": {}
+      },
+      "id": "f992944f-9108-413e-84a8-78b9efe2cdef",
+      "name": "SQL - View Menu",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        3024,
+        576
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# show all saved orders\nSELECT CONCAT('Order #', order_id, ' | ', customer_name, ' | ', quantity, 'x ', item_ordered, ' | Rs. ', total_amount, ' (', payment_method, ')') AS line\nFROM order_summary;",
+        "options": {}
+      },
+      "id": "ef0db257-49b3-4224-bd9c-af4292ad26d7",
+      "name": "SQL - View Orders",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        3024,
+        720
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# show all saved customers\nSELECT CONCAT(customer_id, '. ', name, ' - ', phone) AS line\nFROM customers;",
+        "options": {}
+      },
+      "id": "705420d8-7725-4ed9-adac-b8c5311942cb",
+      "name": "SQL - View Customers",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        3024,
+        864
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "# update stock for the selected item\nUPDATE menu_items\nSET stock_quantity = {{ Number($json['Stock Quantity']) }}\nWHERE name = '{{ $json['Select Existing Item'] }}';",
+        "options": {}
+      },
+      "id": "b8e8a259-2a56-49d5-a61c-1a3edce2d08e",
+      "name": "SQL - Update Stock",
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        3024,
+        992
+      ],
+      "credentials": {
+        "mySql": {
+          "id": "Myp5VG1yiBhTLB48",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Admin Options').first().json['Choose Action'] }}",
+        "completionMessage": "={{ $input.first().json.line ? $input.all().map(r => r.json.line).join('\\n') : ($('Admin Options').first().json['Choose Action'] === 'Update Item Stock' ? 'Stock updated for ' + $('Admin Options').first().json['Select Existing Item'] + ' -> ' + $('Admin Options').first().json['Stock Quantity'] : 'No records found.') }}",
+        "options": {}
+      },
+      "id": "09e5a5bc-7cde-4980-9f8a-e88e5b84401a",
+      "name": "Show Admin Result",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        3312,
+        768
+      ],
+      "webhookId": "6d785087-ef6f-4c73-9383-ad9a2c9f330f"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Admin Login": {
+      "main": [
+        [
+          {
+            "node": "Verify Admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Admin": {
+      "main": [
+        [
+          {
+            "node": "Login Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login Valid?": {
+      "main": [
+        [
+          {
+            "node": "Load Live Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Login Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Live Menu": {
+      "main": [
+        [
+          {
+            "node": "Admin Options",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Admin Options": {
+      "main": [
+        [
+          {
+            "node": "Route Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Action": {
+      "main": [
+        [
+          {
+            "node": "SQL - View Menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SQL - View Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SQL - View Customers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SQL - Update Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - View Menu": {
+      "main": [
+        [
+          {
+            "node": "Show Admin Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - View Orders": {
+      "main": [
+        [
+          {
+            "node": "Show Admin Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - View Customers": {
+      "main": [
+        [
+          {
+            "node": "Show Admin Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Update Stock": {
+      "main": [
+        [
+          {
+            "node": "Show Admin Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0e127191-1027-4214-bab3-db8b57487463",
+  "meta": {
+    "instanceId": "7d14671dad703f1a5ebc9736b17467b65337b7d8db6686facf15d98a0a388d32"
+  },
+  "nodeGroups": [],
+  "id": "35zmCnbgw0tFJj4O",
+  "tags": []
+}
